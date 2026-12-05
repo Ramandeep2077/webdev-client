@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, use } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { axiosWithCredentials } from "../../../../../store/api";
 import { useQuizStore, type Quiz, type QuizQuestion, type QuizChoice } from "../../../../../store/useQuizStore";
 
@@ -233,7 +233,8 @@ function QuestionsTab({ quiz, onChange }: { quiz: Quiz; onChange: (q: Quiz) => v
     };
     const updated = { ...quiz, questions: [...quiz.questions, newQ] };
     onChange(updated);
-    setEditingId(newQ._id);
+    // New questions start in preview mode; user clicks Edit to enter edit mode
+    setEditingId(null);
   };
 
   const saveQuestion = (q: QuizQuestion) => {
@@ -296,9 +297,10 @@ export default function QuizEditorPage({
 }) {
   const { cid, qid } = use(params);
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { updateQuiz } = useQuizStore();
   const [quiz, setQuiz] = useState<Quiz | null>(null);
-  const [tab, setTab] = useState<Tab>("Details");
+  const [tab, setTab] = useState<Tab>((searchParams.get("tab") as Tab) || "Details");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {

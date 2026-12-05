@@ -152,7 +152,7 @@ export default function QuizPreviewPage({
         <div className="flex gap-2">
           <button
             id="wd-edit-quiz-btn"
-            onClick={() => router.push(`/courses/${cid}/quizzes/${qid}/edit`)}
+            onClick={() => router.push(`/courses/${cid}/quizzes/${qid}/edit?tab=Questions`)}
             className="rounded border border-neutral-300 bg-white px-3 py-1.5 text-sm"
           >
             Edit Quiz

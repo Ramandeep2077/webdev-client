@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { FaPlus, FaEllipsisV, FaBan, FaCheckCircle, FaSort } from "react-icons/fa";
 import { useQuizStore, type Quiz } from "../../../store/useQuizStore";
 import { useAccount } from "../../../account/useAccountStore";
+import { axiosWithCredentials } from "../../../store/api";
 
 function getAvailability(quiz: Quiz): string {
   const now = new Date();
@@ -26,10 +27,25 @@ export default function QuizzesPage({ params }: { params: Promise<{ cid: string 
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState<"title" | "dueDate" | "availableDate">("title");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [studentScores, setStudentScores] = useState<Record<string, number | null>>({});
 
   useEffect(() => {
     fetchQuizzes(cid);
   }, [cid, fetchQuizzes]);
+
+  // Fetch last-attempt scores for student view
+  useEffect(() => {
+    if (isFaculty || !currentUser) return;
+    const courseQuizzes = quizzes.filter((q) => q.course === cid);
+    courseQuizzes.forEach((quiz) => {
+      axiosWithCredentials
+        .get<{ score: number } | null>(`/api/quizzes/${quiz._id}/attempts/last`)
+        .then((r) => {
+          setStudentScores((prev) => ({ ...prev, [quiz._id]: r.data?.score ?? null }));
+        })
+        .catch(() => {});
+    });
+  }, [quizzes, cid, isFaculty, currentUser]);
 
   const courseQuizzes = quizzes.filter((q) => q.course === cid);
 
@@ -134,6 +150,11 @@ export default function QuizzesPage({ params }: { params: Promise<{ cid: string 
                 <span>
                   <strong>Questions:</strong> {quiz.questions.length}
                 </span>
+                {!isFaculty && studentScores[quiz._id] !== undefined && studentScores[quiz._id] !== null && (
+                  <span>
+                    <strong>Score:</strong> {studentScores[quiz._id]} / {totalPoints(quiz)}
+                  </span>
+                )}
               </div>
             </div>
 
