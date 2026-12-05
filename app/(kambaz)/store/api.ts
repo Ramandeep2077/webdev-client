@@ -5,3 +5,9 @@ const HTTP_SERVER = process.env.NEXT_PUBLIC_HTTP_SERVER || "http://localhost:400
 export const http = axios.create({
   baseURL: HTTP_SERVER,
 });
+
+// Use this client for requests that need a session cookie (auth, profile, enrollments).
+export const axiosWithCredentials = axios.create({
+  baseURL: HTTP_SERVER,
+  withCredentials: true,
+});

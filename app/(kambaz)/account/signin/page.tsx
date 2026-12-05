@@ -4,24 +4,25 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useAccount } from "../useAccountStore";
+import { signinApi } from "../client";
 
 export default function Signin() {
   const router = useRouter();
   const { signIn } = useAccount();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    signIn({
-      username: username.trim(),
-      firstName: username.trim(),
-      lastName: "",
-      dateOfBirth: "",
-      email: "",
-      role: "STUDENT",
-    });
-    router.push("/dashboard");
+    setError("");
+    try {
+      const { data } = await signinApi(username.trim(), password);
+      signIn(data);
+      router.push("/dashboard");
+    } catch {
+      setError("Invalid username or password. Please try again.");
+    }
   }
 
   return (
@@ -55,6 +56,7 @@ export default function Signin() {
             className="wd-password w-full rounded border border-neutral-300 px-3 py-2"
           />
         </label>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
         <button id="wd-signin-btn" type="submit" className="rounded bg-blue-600 px-3 py-2 text-white">
           Sign in
         </button>

@@ -4,12 +4,21 @@ import type { Course } from "../store/useKambazStore";
 
 export default function CourseCard({
   course,
+  enrolled,
+  isFaculty,
   onEdit,
   onDelete,
+  onEnroll,
+  onUnenroll,
 }: {
   course: Course;
+  /** null = not signed in; true/false = signed in + enrolled/not */
+  enrolled: boolean | null;
+  isFaculty: boolean;
   onEdit: (course: Course) => void;
   onDelete: () => void;
+  onEnroll: () => void;
+  onUnenroll: () => void;
 }) {
   return (
     <div className="wd-dashboard-course w-[300px] max-w-full overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
@@ -21,9 +30,18 @@ export default function CourseCard({
           <button type="button" className="inline-flex items-center justify-center rounded bg-blue-600 px-3 py-1.5 text-sm font-medium text-white">Go</button>
         </div>
       </Link>
-      <div className="flex gap-2 border-t border-neutral-200 p-3">
-        <button type="button" onClick={() => onEdit(course)} aria-label={`Edit ${course.name}`} className="rounded border border-neutral-300 px-3 py-1 text-sm">Edit</button>
-        <button type="button" onClick={onDelete} aria-label={`Delete ${course.name}`} className="rounded border border-red-300 px-3 py-1 text-sm text-red-700">Delete</button>
+      <div className="flex flex-wrap gap-2 border-t border-neutral-200 p-3">
+        {isFaculty && (
+          <>
+            <button id="wd-edit-course-click" type="button" onClick={(e) => { e.preventDefault(); onEdit(course); }} aria-label={`Edit ${course.name}`} className="rounded border border-neutral-300 px-3 py-1 text-sm">Edit</button>
+            <button id="wd-delete-course-click" type="button" onClick={(e) => { e.preventDefault(); onDelete(); }} aria-label={`Delete ${course.name}`} className="rounded border border-red-300 px-3 py-1 text-sm text-red-700">Delete</button>
+          </>
+        )}
+        {enrolled !== null && (
+          enrolled
+            ? <button id="wd-enrollment-click" type="button" onClick={(e) => { e.preventDefault(); onUnenroll(); }} className="rounded border border-orange-300 px-3 py-1 text-sm text-orange-700">Unenroll</button>
+            : <button id="wd-enrollment-click" type="button" onClick={(e) => { e.preventDefault(); onEnroll(); }} className="rounded border border-green-300 px-3 py-1 text-sm text-green-700">Enroll</button>
+        )}
       </div>
     </div>
   );

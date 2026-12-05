@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { courses } from "../(kambaz)/database";
 
+const SERVER_URL = process.env.NEXT_PUBLIC_HTTP_SERVER ?? "http://localhost:4000";
+
 export default function Labs() {
   return (
     <div id="wd-labs">
       <h1>Labs</h1>
       <h2>Ramandeep Singh</h2>
       <p>
-        Source code:{" "}
+        Client source code:{" "}
         <a
           href="https://github.com/Ramandeep2077/webdev-client"
           id="wd-github"
@@ -15,6 +17,26 @@ export default function Labs() {
           rel="noreferrer"
         >
           GitHub repository
+        </a>
+      </p>
+      <p>
+        Server source code:{" "}
+        <a
+          href="https://github.com/Ramandeep2077/webdev-server"
+          id="wd-server-github"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Server GitHub repository
+        </a>
+        {" | "}
+        <a
+          href={SERVER_URL}
+          id="wd-server-url"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Deployed Server
         </a>
       </p>
       <ul>
@@ -41,6 +63,11 @@ export default function Labs() {
         <li>
           <Link href="/labs/lab5" id="wd-lab5-link">
             Lab 5: Express REST APIs
+          </Link>
+        </li>
+        <li>
+          <Link href="/labs/lab6" id="wd-lab6-link">
+            Lab 6: MongoDB
           </Link>
         </li>
         <li>

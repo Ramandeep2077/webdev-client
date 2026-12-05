@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { useAccount } from "../useAccountStore";
+import { signupApi } from "../client";
 
 export default function Signup() {
   const router = useRouter();
@@ -13,21 +14,22 @@ export default function Signup() {
   const [verifyPassword, setVerifyPassword] = useState("");
   const [error, setError] = useState("");
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setError("");
     if (password !== verifyPassword) {
       setError("Passwords do not match.");
       return;
     }
-    signIn({
-      username: username.trim(),
-      firstName: username.trim(),
-      lastName: "",
-      dateOfBirth: "",
-      email: "",
-      role: "STUDENT",
-    });
-    router.push("/account/profile");
+    try {
+      const { data } = await signupApi({ username: username.trim(), password });
+      signIn(data);
+      router.push("/account/profile");
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ?? "Sign up failed.";
+      setError(msg);
+    }
   }
 
   return (

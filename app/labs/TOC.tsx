@@ -13,6 +13,7 @@ export default function TOC() {
     ["Lab 3", "/labs/lab3"],
     ["Lab 4", "/labs/lab4"],
     ["Lab 5", "/labs/lab5"],
+    ["Lab 6", "/labs/lab6"],
   ];
 
   return (
