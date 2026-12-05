@@ -172,10 +172,10 @@ export default function QuizzesPage({ params }: { params: Promise<{ cid: string 
                   <FaEllipsisV />
                 </button>
                 {openMenu === quiz._id && (
-                  <div className="absolute right-0 top-7 z-10 min-w-[140px] rounded border border-neutral-200 bg-white shadow-lg">
+                  <div className="absolute right-0 top-7 z-10 min-w-[160px] rounded border border-neutral-200 bg-white shadow-lg">
                     <button
                       className="block w-full px-4 py-2 text-left text-sm hover:bg-neutral-100"
-                      onClick={(e) => { e.stopPropagation(); router.push(`/courses/${cid}/quizzes/${quiz._id}/edit`); setOpenMenu(null); }}
+                      onClick={(e) => { e.stopPropagation(); router.push(`/courses/${cid}/quizzes/${quiz._id}`); setOpenMenu(null); }}
                     >
                       Edit
                     </button>
@@ -191,6 +191,16 @@ export default function QuizzesPage({ params }: { params: Promise<{ cid: string 
                     >
                       {quiz.published ? "Unpublish" : "Publish"}
                     </button>
+                    <div className="border-t border-neutral-100 px-4 py-2 text-xs font-medium text-neutral-500">Sort by</div>
+                    {(["title", "dueDate", "availableDate"] as const).map((key) => (
+                      <button
+                        key={key}
+                        className={`block w-full px-4 py-1.5 text-left text-sm hover:bg-neutral-100 ${sortBy === key ? "font-semibold text-red-600" : ""}`}
+                        onClick={(e) => { e.stopPropagation(); setSortBy(key); setOpenMenu(null); }}
+                      >
+                        {key === "title" ? "Name" : key === "dueDate" ? "Due Date" : "Available Date"}
+                      </button>
+                    ))}
                   </div>
                 )}
               </div>
