@@ -98,6 +98,9 @@ export default function TakeQuizPage({
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [accessCode, setAccessCode] = useState("");
+  const [accessGranted, setAccessGranted] = useState(false);
+  const [accessError, setAccessError] = useState("");
 
   useEffect(() => {
     axiosWithCredentials.get<Quiz>(`/api/quizzes/${qid}`).then((r) => setQuiz(r.data));
@@ -122,6 +125,48 @@ export default function TakeQuizPage({
   if (!quiz) return <p className="p-4 text-sm text-neutral-500">Loading…</p>;
 
   const totalPoints = quiz.questions.reduce((s, q) => s + (q.points || 0), 0);
+  const requiresCode = quiz.accessCode && quiz.accessCode.trim() !== "";
+
+  if (requiresCode && !accessGranted) {
+    return (
+      <div id="wd-take-quiz" className="max-w-md">
+        <h2 className="mb-4 text-xl font-bold">{quiz.title}</h2>
+        <div className="rounded border border-neutral-200 bg-white p-6 shadow-sm">
+          <p className="mb-4 text-sm text-neutral-700">This quiz requires an access code to begin.</p>
+          <label className="mb-1 block text-sm font-medium">Access Code</label>
+          <input
+            type="text"
+            value={accessCode}
+            onChange={(e) => setAccessCode(e.target.value)}
+            className="mb-3 w-full rounded border border-neutral-300 px-3 py-2 text-sm"
+            placeholder="Enter access code"
+          />
+          {accessError && <p className="mb-3 text-sm text-red-600">{accessError}</p>}
+          <div className="flex gap-2">
+            <button
+              onClick={() => {
+                if (accessCode.trim() === quiz.accessCode?.trim()) {
+                  setAccessGranted(true);
+                  setAccessError("");
+                } else {
+                  setAccessError("Incorrect access code. Please try again.");
+                }
+              }}
+              className="rounded bg-red-600 px-4 py-2 text-sm font-medium text-white"
+            >
+              Submit
+            </button>
+            <button
+              onClick={() => router.push(`/courses/${cid}/quizzes/${qid}`)}
+              className="rounded border border-neutral-300 px-4 py-2 text-sm"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = async () => {
     setSubmitting(true);
