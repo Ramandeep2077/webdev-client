@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, use } from "react";
+import { useEffect, useRef, useState, use } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { axiosWithCredentials } from "../../../../../store/api";
 import { useQuizStore, type Quiz, type QuizQuestion, type QuizChoice } from "../../../../../store/useQuizStore";
@@ -219,6 +219,14 @@ function QuestionEditor({
 
 function QuestionsTab({ quiz, onChange }: { quiz: Quiz; onChange: (q: Quiz) => void }) {
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [lastAddedId, setLastAddedId] = useState<string | null>(null);
+  const newQuestionRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (lastAddedId && newQuestionRef.current) {
+      newQuestionRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }, [lastAddedId]);
 
   const addQuestion = () => {
     const newQ: QuizQuestion = {
@@ -236,8 +244,8 @@ function QuestionsTab({ quiz, onChange }: { quiz: Quiz; onChange: (q: Quiz) => v
     };
     const updated = { ...quiz, questions: [...quiz.questions, newQ] };
     onChange(updated);
-    // New questions start in preview mode; user clicks Edit to enter edit mode
-    setEditingId(null);
+    setLastAddedId(newQ._id);
+    setEditingId(newQ._id);
   };
 
   const saveQuestion = (q: QuizQuestion) => {
@@ -267,7 +275,7 @@ function QuestionsTab({ quiz, onChange }: { quiz: Quiz; onChange: (q: Quiz) => v
 
       <div className="space-y-3">
         {quiz.questions.map((q, i) => (
-          <div key={q._id}>
+          <div key={q._id} ref={q._id === lastAddedId ? newQuestionRef : null}>
             {editingId === q._id ? (
               <QuestionEditor
                 question={q}
