@@ -8,7 +8,7 @@ export default function Labs() {
     <div id="wd-labs">
       <h1>Labs</h1>
       <h2>Ramandeep Singh</h2>
-      <p>Section: CS 4550 / CS 5610 — Web Development Fall 2026</p>
+      <p>Section: CS 5610-02 Web Development</p>
       <p>
         Client source code:{" "}
         <a
