@@ -13,6 +13,7 @@ function QuestionView({
   answer,
   submitted,
   attempt,
+  showCorrectAnswers,
   onChange,
 }: {
   q: QuizQuestion;
@@ -20,10 +21,12 @@ function QuestionView({
   answer: string | boolean | undefined;
   submitted: boolean;
   attempt: QuizAttempt | null;
+  showCorrectAnswers: string;
   onChange: (val: string | boolean) => void;
 }) {
   const gradedAnswer = attempt?.answers.find((a) => String(a.questionId) === String(q._id));
   const isCorrect = gradedAnswer?.isCorrect ?? null;
+  const revealAnswers = submitted && showCorrectAnswers !== "Never" && showCorrectAnswers !== "";
 
   return (
     <div className={`mb-4 rounded border p-4 text-sm ${submitted && isCorrect !== null ? (isCorrect ? "border-green-400 bg-green-50" : "border-red-400 bg-red-50") : "border-neutral-200 bg-white"}`}>
@@ -31,7 +34,7 @@ function QuestionView({
         Question {index + 1}: {q.title} <span className="font-normal text-neutral-400">({q.points} pts)</span>
         {submitted && isCorrect !== null && (
           <span className={`ms-2 font-bold ${isCorrect ? "text-green-700" : "text-red-700"}`}>
-            {isCorrect ? "✓" : "✗"}
+            {isCorrect ? "✓ Correct" : "✗ Incorrect"}
           </span>
         )}
       </p>
@@ -40,7 +43,7 @@ function QuestionView({
       {q.type === "Multiple Choice" && (
         <div className="space-y-1">
           {q.choices.map((c) => (
-            <label key={c._id} className="flex items-center gap-2 rounded px-2 py-1 hover:bg-neutral-50">
+            <label key={c._id} className={`flex items-center gap-2 rounded px-2 py-1 hover:bg-neutral-50 ${revealAnswers && c.isCorrect ? "bg-green-100 font-semibold" : ""}`}>
               <input
                 type="radio"
                 name={q._id}
@@ -49,6 +52,7 @@ function QuestionView({
                 disabled={submitted}
               />
               {c.text}
+              {revealAnswers && c.isCorrect && <span className="ms-1 text-xs text-green-700">(correct answer)</span>}
             </label>
           ))}
         </div>
@@ -66,6 +70,9 @@ function QuestionView({
                 disabled={submitted}
               />
               {val ? "True" : "False"}
+              {revealAnswers && String(val) === String(q.correctAnswer) && (
+                <span className="ms-1 text-xs text-green-700">(correct answer)</span>
+              )}
             </label>
           ))}
         </div>
@@ -79,6 +86,10 @@ function QuestionView({
           placeholder="Your answer"
           className="w-full rounded border border-neutral-300 px-3 py-1.5 text-sm"
         />
+      )}
+
+      {revealAnswers && !isCorrect && q.type === "Fill in the Blank" && q.possibleAnswers?.length > 0 && (
+        <p className="mt-2 text-xs text-green-700">Accepted answers: {q.possibleAnswers.join(", ")}</p>
       )}
     </div>
   );
@@ -213,6 +224,7 @@ export default function TakeQuizPage({
           answer={answers[q._id]}
           submitted={submitted}
           attempt={attempt}
+          showCorrectAnswers={quiz.showCorrectAnswers || "Never"}
           onChange={(val) => setAnswers((prev) => ({ ...prev, [q._id]: val }))}
         />
       ))}
