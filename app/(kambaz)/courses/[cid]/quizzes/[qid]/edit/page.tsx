@@ -64,9 +64,12 @@ function DetailsTab({ quiz, onChange }: { quiz: Quiz; onChange: (q: Quiz) => voi
         )}
         <div>
           <label className="block text-sm font-medium">Show Correct Answers</label>
-          <input value={quiz.showCorrectAnswers} onChange={(e) => set("showCorrectAnswers", e.target.value)}
-            placeholder="e.g. After submission"
-            className="mt-1 w-full rounded border border-neutral-300 px-3 py-2 text-sm" />
+          <select value={quiz.showCorrectAnswers} onChange={(e) => set("showCorrectAnswers", e.target.value)}
+            className="mt-1 w-full rounded border border-neutral-300 px-3 py-2 text-sm">
+            <option value="Never">Never</option>
+            <option value="After submission">After submission</option>
+            <option value="Always">Always</option>
+          </select>
         </div>
         <div>
           <label className="block text-sm font-medium">Access Code</label>

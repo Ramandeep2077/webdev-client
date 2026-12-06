@@ -26,7 +26,7 @@ function QuestionView({
 }) {
   const gradedAnswer = attempt?.answers.find((a) => String(a.questionId) === String(q._id));
   const isCorrect = gradedAnswer?.isCorrect ?? null;
-  const revealAnswers = submitted && showCorrectAnswers !== "Never" && showCorrectAnswers !== "";
+  const revealAnswers = submitted && showCorrectAnswers !== "Never" && showCorrectAnswers !== "" && showCorrectAnswers !== "never";
 
   return (
     <div className={`mb-4 rounded border p-4 text-sm ${submitted && isCorrect !== null ? (isCorrect ? "border-green-400 bg-green-50" : "border-red-400 bg-red-50") : "border-neutral-200 bg-white"}`}>
@@ -115,19 +115,19 @@ export default function TakeQuizPage({
 
   useEffect(() => {
     axiosWithCredentials.get<Quiz>(`/api/quizzes/${qid}`).then((r) => setQuiz(r.data));
-    // Load last attempt if exists
     axiosWithCredentials
       .get<QuizAttempt | null>(`/api/quizzes/${qid}/attempts/last`)
       .then((r) => {
         if (r.data) {
           setAttempt(r.data);
-          // Pre-fill answers from last attempt
           const prev: Answers = {};
           for (const a of r.data.answers) {
             prev[a.questionId] = a.answer as string | boolean;
           }
           setAnswers(prev);
           setSubmitted(true);
+          // Student already completed the quiz — bypass access code gate
+          setAccessGranted(true);
         }
       })
       .catch(() => {});
