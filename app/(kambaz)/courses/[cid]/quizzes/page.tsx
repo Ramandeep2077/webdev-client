@@ -47,7 +47,7 @@ export default function QuizzesPage({ params }: { params: Promise<{ cid: string 
     });
   }, [quizzes, cid, isFaculty, currentUser]);
 
-  const courseQuizzes = quizzes.filter((q) => q.course === cid);
+  const courseQuizzes = quizzes.filter((q) => q.course === cid && (isFaculty || q.published));
 
   const sorted = [...courseQuizzes].sort((a, b) => {
     if (sortBy === "title") return a.title.localeCompare(b.title);
